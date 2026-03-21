@@ -5,15 +5,15 @@ import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { lectorFetch } from "@/lib/api";
 import { db, type CachedReservation } from "@/lib/db";
+import { getPeruDateStr, getPeruMinutes, timeToMinutes } from "@/lib/peru-time";
 import { SessionTimer } from "@/components/session-timer";
 import { OfflineBadge } from "@/components/offline-badge";
 
 function sessionColorClass(checkedInAt: string, slotEnd: string): string {
   const elapsed = (Date.now() - new Date(checkedInAt).getTime()) / 60000;
   const [eh, em] = slotEnd.split(":").map(Number);
-  const now = new Date();
   const endMinutes = eh * 60 + em;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nowMinutes = getPeruMinutes();
 
   if (nowMinutes > endMinutes) return "border-l-[var(--color-danger)]";
   if (elapsed > 60) return "border-l-[var(--color-danger)]";
@@ -23,8 +23,7 @@ function sessionColorClass(checkedInAt: string, slotEnd: string): string {
 
 function isOverSlot(slotEnd: string): boolean {
   const [eh, em] = slotEnd.split(":").map(Number);
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes() > eh * 60 + em;
+  return getPeruMinutes() > eh * 60 + em;
 }
 
 export function MonitorPage() {
@@ -32,16 +31,48 @@ export function MonitorPage() {
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [syncing, setSyncing] = useState(false);
 
-  // Load active sessions from IndexedDB
+  // Load active sessions from IndexedDB + auto-checkout expired slots
   const loadSessions = useCallback(async () => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getPeruDateStr();
     const all = await db.reservations
       .where("reservation_date")
       .equals(today)
       .toArray();
-    const active = all.filter(
-      (r) => r.checked_in_at && r.entries_used < r.quantity && r.status !== "cancelled"
+    const nowMinutes = getPeruMinutes();
+
+    // Auto-checkout: sessions past slot_end without checkout
+    const expiredNoCheckout = all.filter(
+      (r) =>
+        r.checked_in_at &&
+        !r.checked_out_at &&
+        r.status !== "cancelled" &&
+        nowMinutes > timeToMinutes(r.slot_end)
     );
+    for (const r of expiredNoCheckout) {
+      const checkoutTime = `${r.reservation_date}T${r.slot_end}:00-05:00`;
+      const updated = { ...r, checked_out_at: checkoutTime };
+      await db.reservations.put(updated);
+      if (navigator.onLine) {
+        lectorFetch("/exit", {
+          access_code: r.access_code,
+          checkout_time: checkoutTime,
+        }).catch(() => {});
+      } else {
+        await db.pendingExits.add({
+          access_code: r.access_code,
+          scanned_by: "auto",
+          created_at: new Date().toISOString(),
+          checkout_time: checkoutTime,
+        });
+      }
+    }
+
+    // Filter: show checked-in, not checked-out, not cancelled
+    const active = all.filter((r) => {
+      if (!r.checked_in_at || r.status === "cancelled") return false;
+      if (r.checked_out_at) return false;
+      return true;
+    });
     // Sort by checked_in_at descending (most recent first)
     active.sort(
       (a, b) =>
@@ -178,6 +209,7 @@ export function MonitorPage() {
                   </span>
                   <SessionTimer
                     checkedInAt={s.checked_in_at!}
+                    checkedOutAt={s.checked_out_at}
                     slotEnd={s.slot_end}
                     className="text-xs"
                   />

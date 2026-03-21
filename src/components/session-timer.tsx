@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Check } from "lucide-react";
 
 interface SessionTimerProps {
   checkedInAt: string;
+  checkedOutAt?: string | null;
   slotEnd?: string;
   className?: string;
 }
@@ -26,26 +27,40 @@ function formatElapsed(ms: number): string {
   return `${minutes}min ${seconds.toString().padStart(2, "0")}s`;
 }
 
-export function SessionTimer({ checkedInAt, slotEnd, className = "" }: SessionTimerProps) {
+export function SessionTimer({ checkedInAt, checkedOutAt, slotEnd, className = "" }: SessionTimerProps) {
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
     const start = new Date(checkedInAt).getTime();
+
+    if (checkedOutAt) {
+      // Frozen: show final duration
+      setElapsed(new Date(checkedOutAt).getTime() - start);
+      return;
+    }
+
+    // Active: tick every second
     const tick = () => setElapsed(Date.now() - start);
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [checkedInAt]);
+  }, [checkedInAt, checkedOutAt]);
 
-  const isOvertime = slotEnd ? Date.now() > parseSlotEnd(slotEnd).getTime() : false;
+  const isCheckedOut = !!checkedOutAt;
+  const isOvertime = slotEnd && !isCheckedOut ? Date.now() > parseSlotEnd(slotEnd).getTime() : false;
 
   return (
     <span
       className={`inline-flex items-center gap-1 font-mono text-sm tabular-nums ${
-        isOvertime ? "font-bold text-[var(--color-danger)]" : ""
+        isCheckedOut
+          ? "text-[var(--color-muted-foreground)]"
+          : isOvertime
+            ? "font-bold text-[var(--color-danger)]"
+            : ""
       } ${className}`}
     >
-      {isOvertime && <AlertTriangle className="h-3.5 w-3.5" />}
+      {isCheckedOut && <Check className="h-3.5 w-3.5" />}
+      {isOvertime && !isCheckedOut && <AlertTriangle className="h-3.5 w-3.5" />}
       {formatElapsed(elapsed)}
     </span>
   );
