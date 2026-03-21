@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Loader2, Delete } from "lucide-react";
 import { toast } from "sonner";
 import { lectorFetch } from "@/lib/api";
-import { db } from "@/lib/db";
 import { useAuthStore } from "@/stores/auth-store";
 
 const PIN_LENGTH = 4;
@@ -47,27 +46,12 @@ export function LoginPage() {
           branchName: data.user.branch_name ?? "",
         });
 
+        // Sync today's reservations + cleanup old data
         try {
-          const sync = await lectorFetch<{
-            reservations: Array<{
-              id: string;
-              access_code: string;
-              service_name: string;
-              reservation_date: string;
-              slot_start: string;
-              slot_end: string;
-              quantity: number;
-              entries_used: number;
-              status: string;
-              checked_in_at: string | null;
-              customer_name: string | null;
-            }>;
-          }>("/sync", {});
-          if (sync.reservations?.length) {
-            await db.reservations.bulkPut(sync.reservations);
-          }
+          const { runFullSync } = await import("@/lib/sync");
+          await runFullSync();
         } catch {
-          // Sync failure is non-blocking
+          // Sync failure is non-blocking — app works with cached data
         }
 
         toast.success(`Bienvenido, ${data.user.name}`);
