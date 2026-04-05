@@ -241,7 +241,7 @@ export function ResultPage() {
         };
         setReservation(updated);
         await db.reservations.put(updated);
-        toast.success("Guardado offline - se sincronizara automaticamente");
+        toast.success("Guardado offline - se sincronizará automáticamente");
       }
 
       toast.success(
@@ -288,7 +288,7 @@ export function ResultPage() {
         };
         setReservation(updated);
         await db.reservations.put(updated);
-        toast.success("Guardado offline - se sincronizara automaticamente");
+        toast.success("Guardado offline - se sincronizará automáticamente");
       }
 
       toast.success("Salida registrada");
@@ -337,7 +337,7 @@ export function ResultPage() {
         <h2 className="mt-4 text-lg font-bold text-[var(--color-foreground)]">
           {error ?? "Reserva no encontrada"}
         </h2>
-        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">Codigo: {code?.toUpperCase()}</p>
+        <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">Código: {code?.toUpperCase()}</p>
         <button
           type="button"
           onClick={() => navigate("/scan", { replace: true })}
@@ -443,7 +443,7 @@ export function ResultPage() {
             <div className="mt-4 rounded-lg bg-gray-50 p-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[var(--color-muted-foreground)]">
-                  {reservation.checked_out_at ? "Sesion finalizada" : "En sesion"}
+                  {reservation.checked_out_at ? "Sesión finalizada" : "En sesión"}
                 </span>
                 <SessionTimer
                   checkedInAt={reservation.checked_in_at}
@@ -477,9 +477,9 @@ export function ResultPage() {
           <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-200 p-4">
             <ShieldAlert className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-amber-800">Reserva para otro dia</p>
+              <p className="text-sm font-semibold text-amber-800">Reserva para otro día</p>
               <p className="mt-0.5 text-xs text-amber-600">
-                Esta reserva es para el {formatDateES(accessStatus.reservationDate)}. El acceso solo se habilita el dia de la reserva.
+                Esta reserva es para el {formatDateES(accessStatus.reservationDate)}. El acceso solo se habilita el día de la reserva.
               </p>
             </div>
           </div>
@@ -504,7 +504,7 @@ export function ResultPage() {
             <div>
               <p className="text-sm font-semibold text-red-800">Turno finalizado</p>
               <p className="mt-0.5 text-xs text-red-600">
-                El horario {to12h(reservation.slot_start)} — {to12h(reservation.slot_end)} ya finalizo. No se puede registrar acceso.
+                El horario {to12h(reservation.slot_start)} — {to12h(reservation.slot_end)} ya finalizó. No se puede registrar acceso.
               </p>
             </div>
           </div>

@@ -66,7 +66,7 @@ export function ScannerPage() {
         );
       } catch (err) {
         console.warn("Camera start failed:", err);
-        toast.error("No se pudo acceder a la camara");
+        toast.error("No se pudo acceder a la cámara");
       }
     };
 
@@ -138,7 +138,7 @@ export function ScannerPage() {
   const handleManualSubmit = () => {
     const code = manualCode.join("");
     if (code.length !== CODE_LENGTH) {
-      toast.error("Ingresa el codigo completo (6 caracteres)");
+      toast.error("Ingresa el código completo (6 caracteres)");
       return;
     }
     goToResult(code);
@@ -197,7 +197,7 @@ export function ScannerPage() {
         <div className="pointer-events-none absolute bottom-3 left-0 right-0 flex justify-center z-20">
           <span className="flex items-center gap-1.5 rounded-full bg-black/70 backdrop-blur-sm px-3.5 py-1.5 text-[11px] font-medium text-white/90">
             <ScanLine className="h-3.5 w-3.5 text-[var(--color-primary)]" />
-            Apunta al codigo QR
+            Apunta al código QR
           </span>
         </div>
       </div>

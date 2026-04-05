@@ -94,7 +94,7 @@ export function LoginPage() {
       <div className="mb-10 text-center" style={{ animation: "fadeInUp 0.5s ease-out" }}>
         <img
           src="/poi-logo.png"
-          alt="Peru On Ice"
+          alt="Perú On Ice"
           className="mx-auto mb-3 h-14 w-auto"
         />
         <h1 className="text-2xl font-bold tracking-tight text-[var(--color-foreground)]">
@@ -172,7 +172,7 @@ export function LoginPage() {
         className="mt-10 text-xs text-[var(--color-muted-foreground)]"
         style={{ animation: "fadeInUp 0.5s ease-out 0.3s both" }}
       >
-        Peru On Ice &mdash; Sistema de Control
+        Perú On Ice &mdash; Sistema de Control
       </p>
     </div>
   );

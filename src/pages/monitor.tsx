@@ -145,11 +145,11 @@ export function MonitorPage() {
         <div className="mt-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs text-[var(--color-muted-foreground)]">
             <Users className="h-3.5 w-3.5" />
-            {sessions.length} sesion{sessions.length !== 1 ? "es" : ""}
+            {sessions.length} sesión{sessions.length !== 1 ? "es" : ""}
           </div>
           {lastSync && (
             <span className="text-xs text-[var(--color-muted-foreground)]">
-              Ultima sync:{" "}
+              Última sync:{" "}
               {formatDistanceToNow(lastSync, { addSuffix: false, locale: es })}
             </span>
           )}
