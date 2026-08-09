@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Artefacto de build de TypeScript: estaba versionado sin querer.
+*.tsbuildinfo

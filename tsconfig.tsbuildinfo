@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/offline-badge.tsx","./src/components/session-timer.tsx","./src/lib/api.ts","./src/lib/auth.ts","./src/lib/db.ts","./src/pages/login.tsx","./src/pages/monitor.tsx","./src/pages/result.tsx","./src/pages/scanner.tsx","./src/stores/auth-store.ts"],"version":"5.9.3"}
